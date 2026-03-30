@@ -1,23 +1,58 @@
 using DashboardData.Models;
-namespace DashboardData.Services;
-public class SensorService : ISensorService
-{
-    private List<SensorData> _sensors = new()
-    {
-        new SensorData { Name = "Temp_LivingRoom", Value = 22.5 },
-        new SensorData { Name = "Hum_Kitchen", Value = 45.0 },
-        new SensorData { Name = "CO2_Office", Value = 800 },
-        new SensorData { Name = "Temp_Office", Value = 24.0 },
-        new SensorData { Name = "Temp_Outdoor", Value = 12.0 }
-    };
-    public async Task<List<SensorData>> GetSensorsAsync()
-    {
-        await Task.Delay(2000);
-        return _sensors;
-    }
+using DashboardData.Data;
+using Microsoft.EntityFrameworkCore;
 
-    public void AddSensor(SensorData sensor)
+namespace DashboardData.Services
+{
+    public class SensorService : ISensorService
     {
-        _sensors.Add(sensor);
+        private readonly AppDbContext _context;
+
+        public SensorService(AppDbContext context)
+        {
+            _context = context;
+        }
+
+        public async Task<List<SensorData>> GetSensorDataAsync()
+        {
+            return await _context.Sensors
+                .Include(s => s.Location)
+                .ToListAsync();
+        }
+
+        public async Task AddSensorAsync(SensorData sensorData)
+        {
+            _context.Sensors.Add(sensorData);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<List<SensorData>> GetCriticalSensorsAsync(double threshold)
+        {
+            return await _context.Sensors
+                .Include(s => s.Location)
+                .Where(s => s.Value > threshold)
+                .OrderByDescending(s => s.Value)
+                .ToListAsync();
+        }
+
+        public async Task<int> GetTotalCountAsync()
+        {
+            return await _context.Sensors.CountAsync();
+        }
+
+        public async Task<double> GetAverageValueAsync()
+        {
+            if (!await _context.Sensors.AnyAsync())
+                return 0;
+
+            return await _context.Sensors.AverageAsync(s => s.Value);
+        }
+        public async Task<double> GetMaxValueAsync()
+        {
+            if (!await _context.Sensors.AnyAsync())
+                return 0;
+
+            return await _context.Sensors.MaxAsync(s => s.Value);
+        }
     }
 }

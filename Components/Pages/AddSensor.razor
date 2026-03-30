@@ -1,27 +1,32 @@
 @page "/add-sensor"
 @using DashboardData.Models
 @using DashboardData.Services
+@using Microsoft.AspNetCore.Components.Web
 @inject ISensorService SensorService
 @inject NavigationManager NavManager
 @rendermode InteractiveServer
 
-
 <h3>Add Sensor</h3>
+
 <div class="mb-3">
     <label class="form-label">Name</label>
     <input class="form-control" @bind="SensorName" />
 </div>
+
 <div class="mb-3">
     <label class="form-label">Value</label>
     <input type="number" class="form-control" @bind="SensorValue" />
 </div>
+
 <button @onclick="AddNewSensor">Submit</button>
+
 @code {
     private string SensorName = "";
     private double SensorValue;
-    private void AddNewSensor()
+
+    private async Task AddNewSensor()
     {
-        SensorService.AddSensor(new SensorData { Name = SensorName, Value = SensorValue });
+        await SensorService.AddSensorAsync(new SensorData { Name = SensorName, Value = SensorValue });
         NavManager.NavigateTo("/dashboard");
     }
 }
