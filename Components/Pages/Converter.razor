@@ -1,0 +1,23 @@
+@page "/converter"
+@rendermode InteractiveServer
+<!-- code khdhitou m enoncé, but howa create a new Razor page-->
+<!--ndefiniw l URL mteeha besh l temperature converter ykoun accessible-->
+<h3>Temperature Converter</h3>
+
+<div class="mb-3">
+    <label>Temperature in Fahrenheit:</label>
+    <input type="number" class="form-control"
+           @bind="TemperatureF" />
+</div>
+
+<div class="alert alert-success">
+    Result in Celsius:
+    <strong>
+        @(Math.Round((TemperatureF - 32) * 5 / 9, 2))
+    </strong>
+    °C
+</div>
+
+@code {
+    private double TemperatureF = 100;
+}

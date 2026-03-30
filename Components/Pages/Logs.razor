@@ -1,0 +1,23 @@
+<!--defining the route-->
+@page "/logs"
+<!--Display-->
+<h3>System Journal</h3>
+<ul>
+    @foreach (var log in SystemLogs)
+    {
+        <li class="@(log.Contains("Error") ? "text-danger" : "text-success")">
+            @log
+        </li>
+    }
+</ul>
+<!--creating list of logs-->
+@code {
+    private List<string> SystemLogs = new()
+    {
+        "10:00 - System startup",
+        "10:05 - Error: Database connection failed",
+        "10:06 - Reconnection successful",
+        "10:15 - Error: External API timeout",
+        "10:20 - Automatic backup completed"
+    };
+}
