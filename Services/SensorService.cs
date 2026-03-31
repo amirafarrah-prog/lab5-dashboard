@@ -54,5 +54,31 @@ namespace DashboardData.Services
 
             return await _context.Sensors.MaxAsync(s => s.Value);
         }
+    
+
+    public async Task<List<Location>> GetLocationsAsync()
+    {
+        return await _context.Locations.ToListAsync();
     }
-}
+
+    public async Task<SensorData?> GetSensorByIdAsync(int id)
+    {
+        return await _context.Sensors.FindAsync(id);
+    }
+
+    public async Task UpdateSensorAsync(SensorData sensor)
+    {
+        _context.Sensors.Update(sensor);
+        await _context.SaveChangesAsync();
+    }
+
+    public async Task DeleteSensorAsync(int id)
+    {
+        var sensor = await _context.Sensors.FindAsync(id);
+        if (sensor != null)
+        {
+            _context.Sensors.Remove(sensor);
+            await _context.SaveChangesAsync();
+        }
+    }
+    }}

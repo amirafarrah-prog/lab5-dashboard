@@ -56,40 +56,44 @@ else
 {
     <div class="row mb-4">
 
-    <div class="col-md-4">
-        <div class="card text-white bg-primary">
-            <div class="card-body">
-                <h5 class="card-title">Total Sensors</h5>
-                <h2>@TotalSensors</h2>
+        <div class="col-md-4">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <h5 class="card-title">Total Sensors</h5>
+                    <h2>@TotalSensors</h2>
+                </div>
             </div>
         </div>
-    </div>
 
-    <div class="col-md-4">
-        <div class="card text-white bg-success">
-            <div class="card-body">
-                <h5 class="card-title">Global Average</h5>
-                <h2>@Average.ToString("F1")</h2>
+        <div class="col-md-4">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <h5 class="card-title">Global Average</h5>
+                    <h2>@Average.ToString("F1")</h2>
+                </div>
             </div>
         </div>
-    </div>
 
-    <div class="col-md-4">
-        <div class="card text-white bg-danger">
-            <div class="card-body">
-                <h5 class="card-title">Max Value</h5>
-                <h2>@Max</h2>
+        <div class="col-md-4">
+            <div class="card text-white bg-danger">
+                <div class="card-body">
+                    <h5 class="card-title">Max Value</h5>
+                    <h2>@Max</h2>
+                </div>
             </div>
         </div>
+
     </div>
 
-</div>
+    <a href="/edit-sensor" class="btn btn-success mb-3">+ New Sensor</a>
+
     <table class="table table-striped">
         <thead>
             <tr>
                 <th>Sensor</th>
                 <th>Location</th>
                 <th>Current Value</th>
+                <th>Actions</th>
             </tr>
         </thead>
         <tbody>
@@ -99,6 +103,10 @@ else
                     <td>@sensor.Name</td>
                     <td>@(sensor.Location?.Name ?? "Undefined")</td>
                     <td>@sensor.Value</td>
+                    <td>
+                        <a href="/edit-sensor/@sensor.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                        <button class="btn btn-sm btn-outline-danger" @onclick="() => DeleteSensor(sensor.Id)">Delete</button>
+                    </td>
                 </tr>
             }
         </tbody>
@@ -133,6 +141,12 @@ else
     private async Task LoadCritical()
     {
         _sensors = await SensorService.GetCriticalSensorsAsync(30.0);
+    }
+
+    private async Task DeleteSensor(int id)
+    {
+        await SensorService.DeleteSensorAsync(id);
+        await LoadAll();
     }
 
     private void RefreshSystem()
